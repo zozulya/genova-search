@@ -1,0 +1,32 @@
+# ── Runtime data ─────────────────────────────────────────────────────────────
+# These change every agent run — no value in tracking them
+data/listings.json
+data/listings.db
+data/shortlist.md
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
+logs/
+
+# ── Outreach drafts ──────────────────────────────────────────────────────────
+# Broker messages are personal and may contain contact info
+outreach/
+
+# ── macOS system files ───────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# ── Editor artifacts ─────────────────────────────────────────────────────────
+*.swp
+*.swo
+*~
+\#*\#
+.\#*
+
+# ── Keep empty dirs in git ───────────────────────────────────────────────────
+# Git does not track empty dirs — these .gitkeep files preserve the structure
+!data/.gitkeep
+!logs/.gitkeep
+!outreach/.gitkeep
