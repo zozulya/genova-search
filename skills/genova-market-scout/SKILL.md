@@ -95,7 +95,7 @@ Leave field null if not present rather than guessing.
 ## Pagination
 Scroll or click "next page" until either:
 - All pages for that URL filter are exhausted, OR
-- 150 listings have been collected from that URL (sufficient for delta detection)
+- 50 listings have been collected from that URL (sufficient for delta detection)
 
 ---
 
@@ -115,12 +115,12 @@ Scroll or click "next page" until either:
 ## Filtering before alert
 
 Only include in the Telegram digest if the listing meets ALL of:
-- `asking_price_eur` ≤ 600 000 (or null — include for manual review)
-- `sqm` ≥ 80 (or null)
-- `has_elevator` ≠ false (i.e., true or null)
-- neighbourhood in [Castelletto, Carignano, Albaro, Quarto dei Mille, Nervi, Foce,
-  San Martino, Sturla, Bogliasco] — OR neighbourhood unknown (include for review)
-- Condition not "ruin" unless price_per_sqm < 1200
+- `asking_price_eur` ≤ 60 000 (exclude null)
+- `sqm` ≥ 40
+- `has_elevator` ≠ false if apprtment on the 3rd floor or higher
+- neighbourhood in anywhere
+- Condition not "ruin"
+- Exlcude apartment for auction
 
 **Also include unconditionally:**
 - Any price drop ≥ 7 % on a listing already in data/listings.json
