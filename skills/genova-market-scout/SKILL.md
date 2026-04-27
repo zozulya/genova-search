@@ -50,6 +50,12 @@ filters persist between runs.
 
 ---
 
+### Filter paramaters for web portals.
+- For each portal select the listing in the ranger from 30k to 60k eur.
+- exclude listing that on a high floor, above 4, and it's expicitly indicated that the building doesn't have an elevator
+- exclude auctions
+- exclude properties that require extensive renovations
+
 ## Extraction schema
 
 For every listing card on each results page, extract the following fields.

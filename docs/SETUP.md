@@ -280,8 +280,7 @@ Docs: https://docs.openclaw.ai/automation/cron-jobs
 ```bash
 # Open Idealista in the dedicated browser profile
 # This sets cookies and preferences for future headless runs
-openclaw browser open --profile genova-portals \
-  "https://www.idealista.it/vendita-case/genova-genova/"
+openclaw browser open  "https://www.idealista.it/vendita-case/genova-genova/"
 
 # Confirm the tab opened
 openclaw browser tabs
