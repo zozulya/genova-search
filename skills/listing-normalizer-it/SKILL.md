@@ -81,12 +81,13 @@ Flag if `acquisition_cost_estimate > 650 000`.
 
 ## Step 4 — Neighbourhood scoring
 
-Score neighbourhood fit on a 1–5 scale based on USER.md priority list:
-5 = Castelletto, Carignano
-4 = Albaro, Quarto dei Mille, Nervi
-3 = Foce, San Martino, Sturla, Bogliasco
-2 = Other Genova municipalities
-1 = Province but outside Genova city
+Score neighbourhood base on proximity to bocadesso beach and train stations Brignole or Principe by public transport.
+5 - Excellent: close to bocadesso beach and train stations (15 min by public transport)
+4 - Good: 15-30 min by public transport to bocadesso beach and train stations
+3 - Fair: 30-45 min by public transport to bocadesso beach and train stations
+2 - Poor: 45-60 min by public transport to bocadesso beach and train stations
+1 - Very poor: more than 60 min by public transport to bocadesso beach and train stations
+
 
 ---
 
@@ -94,12 +95,12 @@ Score neighbourhood fit on a 1–5 scale based on USER.md priority list:
 
 | Criterion | Max pts | Logic |
 |---|---|---|
-| Neighbourhood fit | 2.5 | neighbourhood_score / 5 × 2.5 |
-| Price per sqm | 2.0 | < €2 000 = 2.0; €2–3 k = 1.5; €3–4 k = 1.0; > €4 k = 0.5 |
-| Size fit | 1.5 | 90–130 sqm = 1.5; 80–89 or 131–150 = 1.0; otherwise 0.5 |
+| Neighbourhood fit | 2.0 | neighbourhood_score / 5 × 2.0 |
+| Price per sqm | 1.5 | < €700 = 1.5; €700-800 = 1.0; €800-1000 = 0.5; > €1 k = 0 |
+| Size fit | 1.5 | > 70 sqm = 1.5; 60-70 sqm= 1.0; < 60 = 0.5; otherwise 0 |
 | Outdoor space | 1.0 | terrace + garden = 1.0; balcony only = 0.5; none/null = 0 |
-| Elevator | 1.0 | true = 1.0; null = 0.3; false = 0 |
-| Condition | 1.0 | renovated/new = 1.0; good = 0.7; light = 0.4; full/ruin = 0 |
+| Elevator | 1.0 | true = 1.0; no elevatror and floor <3 = 0.5; otherwise = 0 |
+| Condition | 2.0 | renovated/new = 2.0; good = 1.5; light = 1.0; full/ruin = 0 |
 | Sea view / desirability bonus | 0.5 | sea_view = 0.5; private parking = 0.25 |
 | Private seller bonus | 0.5 | seller_type = private → 0.5 |
 
