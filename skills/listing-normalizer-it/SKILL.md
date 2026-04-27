@@ -126,6 +126,30 @@ Append a `risk_flags` array with any of the following that apply:
 
 ---
 
+## Step 7 - OMI price check section
+Query OMI price database to check if the listing price is fair:
+https://www1.agenziaentrate.gov.it/servizi/Consultazione/risultato.php 
+
+- How to query OMI — browser automation steps for the 4-step server-side form:
+    1. Select province GENOVA → click "Cerca comuni"
+    2. Select semester (keep latest) + comune GENOVA → click "Avanti"
+    3. Select zone matching the listing → keep "Residenziale" → click "Mostra valori"
+    4. Extract results table (Abitazioni civili and Abitazioni di tipo economico min/max €/sqm)
+- Zone mapping table — Genova zones with codes and area coverage (B01 Centro, C06 Albaro-Boccadasse, D49 Rivarolo, etc.)
+- Verdict logic — below_market / fair / overpriced based on comparing listing €/sqm to OMI min–max
+- JSON schema for storing in the listing record:
+```json
+  {
+    "omi_zone": "D49",
+    "omi_zone_name": "Rivarolo TU.M.",
+    "omi_abitazioni_civili": { "min": 910, "max": 1350 },
+    "omi_abitazioni_economiche": { "min": 630, "max": 930 },
+    "omi_verdict": "below_market"
+  }
+```
+
+- Fallback — link to the OMI map version (geopoi_omi/index.php) for uncertain zones
+
 ## Step 7 — Output
 
 Update the record in `data/listings.json` with all normalized fields and the

@@ -31,18 +31,22 @@ relistings) and suppresses noise (unchanged listings already in the database).
 Open each URL in the `genova-portals` browser profile so session cookies and saved
 filters persist between runs.
 
-### Idealista (primary — largest Genova inventory)
+### Immobiliare.it (primary - largest Genova inventory)
+This is the example of the query in browser:
+https://www.immobiliare.it/vendita-appartamenti/genova/?criterio=data&ordine=desc&prezzoMinimo=30000&prezzoMassimo=60000&tipoProprieta=1&noAste=1 
+
+- City sale: https://www.immobiliare.it/vendita-case/genova/
+- Private sellers: https://www.immobiliare.it/vendita-appartamenti/genova/da-privati/
+- With terrace: https://www.immobiliare.it/vendita-appartamenti/genova/con-terrazzo/
+- With garden: https://www.immobiliare.it/vendita-appartamenti/genova/con-giardino/
+
+### Idealista (secondary - good alternative)
 - City sale (all): https://www.idealista.it/vendita-case/genova-genova/
 - Province (wider net): https://www.idealista.it/vendita-case/genova-provincia/
 - Private sellers: https://www.idealista.it/vendita-case/genova-genova/?ordine=da-privati-desc
 - Terrace filter: https://www.idealista.it/vendita-case/genova-genova/con-terrazzo/
 - Villa/house: https://www.idealista.it/vendita-case/genova-genova/con-ville/
 
-### Immobiliare.it (second-largest, often different stock)
-- City sale: https://www.immobiliare.it/vendita-case/genova/
-- Private sellers: https://www.immobiliare.it/vendita-appartamenti/genova/da-privati/
-- With terrace: https://www.immobiliare.it/vendita-appartamenti/genova/con-terrazzo/
-- With garden: https://www.immobiliare.it/vendita-appartamenti/genova/con-giardino/
 
 ### Casa.it (supplementary — catches exclusives)
 - City sale: https://www.casa.it/vendita/residenziale/genova/
@@ -55,6 +59,21 @@ filters persist between runs.
 - exclude listing that on a high floor, above 4, and it's expicitly indicated that the building doesn't have an elevator
 - exclude auctions
 - exclude properties that require extensive renovations
+
+  ## Exclusion Filters
+
+  Before adding a listing to listings.json, exclude it if ANY of these apply:
+
+  | Signal | Italian keywords / patterns | Reason |
+  |---|---|---|
+  | **Future availability** | "disponibile da", "libero da", "liberabile", "locato", "affittato", "inquilino", or any future month/year (e.g. "febbraio 2027", "da settembre") | Cannot move in now |
+  | **Nuda proprietà** | "nuda proprietà", "usufrutto", "usufruttuario" with age mentioned | Cannot occupy for decades |
+  | **Auction** | "asta", "all'asta", "esecuzione", "tribunale" | Already excluded by `noAste=1` but catch any that slip through |
+
+  For any matched listing:
+  - Do NOT add to `data/listings.json`
+  - Log the exclusion in the scan output: `⏭ EXCLUDED: <id> — <reason>`
+  - Count excluded listings in the digest summary: `Excluded: N (X future availability, Y nuda proprietà, Z auctions)`
 
 ## Extraction schema
 
