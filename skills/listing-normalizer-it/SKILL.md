@@ -1,0 +1,153 @@
+---
+name: listing-normalizer-it
+description: >
+  Normalize a raw Italian real-estate listing (from Idealista, Immobiliare.it, or
+  Casa.it) into a structured, scored record. Use this skill when the user pastes or
+  provides a listing URL or raw listing text for deeper analysis, or after the scout
+  has flagged a candidate worth promoting to the shortlist. Produces a scored and
+  annotated record ready for data/shortlist.md.
+requires:
+  bins:
+    - jq
+permissions:
+  - browser
+  - exec
+  - read
+  - write
+---
+
+# Listing Normalizer — Italy
+
+## Purpose
+Convert messy Italian listing language into a structured, scored, and risk-annotated
+record. Italian listings use inconsistent terminology, euphemisms for condition, and
+hidden cost signals — this skill makes them comparable.
+
+---
+
+## Input
+Either:
+- A listing URL (agent opens the full detail page via browser), or
+- A raw listing ID from data/listings.json (agent loads stored record and optionally
+  fetches the live page for the full description)
+
+---
+
+## Step 1 — Fetch full detail page
+
+Open the listing URL in the `genova-portals` browser profile.
+Extract the full description text, all photos count, floor plan availability,
+listed documents (APE label, planimetry), virtual tour availability, agency contact,
+and any "history" data the portal exposes (days on market, previous price).
+
+---
+
+## Step 2 — Italian condition vocabulary mapping
+
+Apply the following normalisation rules to `condition` field:
+
+| Italian phrase | Normalized condition | Risk flag |
+|---|---|---|
+| ottimo stato, perfetto, ristrutturato, pronto abitare | renovated | none |
+| buone condizioni, abitabile, ben tenuto | good | none |
+| da personalizzare, da riordinare, piccoli lavori | needs_light_work | moderate |
+| da ristrutturare, da restaurare, lavori necessari | needs_full_reno | high |
+| da demolire, rudere, grezzo | ruin | very high |
+| libero subito, libero | vacant | positive |
+| locato, affittato, con inquilino | tenanted | flag — ask for vacancy date |
+
+---
+
+## Step 3 — Cost normalisation
+
+Compute and populate:
+
+```
+acquisition_cost_estimate = asking_price
+  + notary_fee (approx 1.5–2% of cadastral value, floor €2 000)
+  + registration_tax:
+      - prima casa (primary residence): 2% of cadastral value (min €1 000)
+      - seconda casa / investor:        9% of cadastral value
+  + agency_fee (typically 2–4% of asking, both sides, if agency involved)
+  + estimated_renovation_cost (if condition != "renovated" or "new"):
+      - needs_light_work: €400–800/sqm
+      - needs_full_reno:  €1 000–1 500/sqm
+      - ruin:             €1 500–2 500/sqm
+```
+
+Flag if `acquisition_cost_estimate > 650 000`.
+
+---
+
+## Step 4 — Neighbourhood scoring
+
+Score neighbourhood fit on a 1–5 scale based on USER.md priority list:
+5 = Castelletto, Carignano
+4 = Albaro, Quarto dei Mille, Nervi
+3 = Foce, San Martino, Sturla, Bogliasco
+2 = Other Genova municipalities
+1 = Province but outside Genova city
+
+---
+
+## Step 5 — Composite scout_score (0–10)
+
+| Criterion | Max pts | Logic |
+|---|---|---|
+| Neighbourhood fit | 2.5 | neighbourhood_score / 5 × 2.5 |
+| Price per sqm | 2.0 | < €2 000 = 2.0; €2–3 k = 1.5; €3–4 k = 1.0; > €4 k = 0.5 |
+| Size fit | 1.5 | 90–130 sqm = 1.5; 80–89 or 131–150 = 1.0; otherwise 0.5 |
+| Outdoor space | 1.0 | terrace + garden = 1.0; balcony only = 0.5; none/null = 0 |
+| Elevator | 1.0 | true = 1.0; null = 0.3; false = 0 |
+| Condition | 1.0 | renovated/new = 1.0; good = 0.7; light = 0.4; full/ruin = 0 |
+| Sea view / desirability bonus | 0.5 | sea_view = 0.5; private parking = 0.25 |
+| Private seller bonus | 0.5 | seller_type = private → 0.5 |
+
+Round to 1 decimal. Score ≥ 7.0 = Strong candidate; 5–6.9 = Worth watching;
+< 5 = Low priority.
+
+---
+
+## Step 6 — Risk flags
+
+Append a `risk_flags` array with any of the following that apply:
+
+- `tenanted` — ask for vacancy date and exit clause before visiting
+- `needs_full_renovation` — budget impact significant; request renovation quote
+- `no_floor_plan` — planimetry not shown; must request and verify against cadastral
+- `days_on_market_high` (> 90 days) — may indicate hidden defect or overpricing
+- `price_drop_history` — multiple drops suggest motivated seller; note negotiation lever
+- `ground_floor` — reduced privacy and security; confirm garden compensates
+- `no_elevator_high_floor` (floor > 3 and no elevator) — accessibility concern
+- `cost_over_budget` — acquisition_cost_estimate > €650 000
+- `condo_fee_high` (monthly > €400) — verify what is included
+- `agency_both_sides` — agency represents both parties; consider independent notary review
+
+---
+
+## Step 7 — Output
+
+Update the record in `data/listings.json` with all normalized fields and the
+computed `scout_score`, `acquisition_cost_estimate`, and `risk_flags`.
+
+Write a shortlist card to `data/shortlist.md` in this format:
+
+```markdown
+## [<score>] <neighbourhood> — <sqm> sqm — €<price> (<€/sqm>/sqm)
+**Portal**: <name> | **URL**: <url>
+**Seller**: <private|agency_name> | **On market**: <days> days
+**Condition**: <normalized_condition> | **Energy**: <class>
+**Outdoor**: <terrace/balcony/garden/none> | **Elevator**: <yes/no/unknown>
+**Est. acquisition cost**: €<total> (<breakdown>)
+**Score**: <X.X>/10 | **Risks**: <risk_flags comma-separated or "none">
+**Due-diligence status**: not started
+**Notes**:
+```
+
+---
+
+## Notes
+- If the listing is in Italian and ambiguous, include the original Italian phrase
+  in `raw_description_snippet` and your interpretation in `notes`.
+- Photos count matters: listings with < 5 photos are harder to evaluate; note it.
+- If a floor plan image is present, download it to `data/<listing_id>_floorplan.jpg`.
