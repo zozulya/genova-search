@@ -147,6 +147,7 @@ https://www1.agenziaentrate.gov.it/servizi/Consultazione/risultato.php
     "omi_verdict": "below_market"
   }
 ```
+- While working with OMI save all the relevant information how to navigate it in memory for future use. This should make next queries faster.
 
 - Fallback — link to the OMI map version (geopoi_omi/index.php) for uncertain zones
 
@@ -168,6 +169,9 @@ Write a shortlist card to `data/shortlist.md` in this format:
 **Due-diligence status**: not started
 **Notes**:
 ```
+
+## Step 8 - Filter out properties wiht low score.
+For all listings where scout_score < 5, ask the user if the want to keep it. Sent these properties and short reasoning why they should not be added to shortlist. If the user agrees to skip them, they should be added to the `data/blacklisted.json` file, with a short reasoning, why they are rejected. These lising should be expluded from the `data/listings.json` and `data/shortlist.md` files.
 
 ---
 
